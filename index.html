@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS405 Project 1 (Integrated) - U. Cubukcu</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        h1, h2 {
+            text-align: center;
+            color: #1a237e;
+        }
+
+        /* --- Master Controls --- */
+        #master-controls {
+            background-color: #ffffff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        #master-controls button {
+            background-color: #5c6bc0; /* Indigo */
+        }
+        #master-controls button.active {
+            background-color: #764ba2; /* Purple */
+            box-shadow: 0 0 8px 2px rgba(118, 75, 162, 0.5);
+            transform: scale(1.05);
+        }
+
+        /* --- Main Content Area --- */
+        .content-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        /* --- THE ONLY CANVAS --- */
+        #main-canvas {
+            border: 1px solid #ccc;
+            background-color: #000;
+            flex: 1 1 600px; /* Let it grow */
+            min-width: 400px;
+            height: 600px; /* Taller canvas */
+            border-radius: 8px;
+        }
+        #main-canvas:focus {
+            outline: 2px solid #1e88e5;
+        }
+
+        /* --- Control Panel Container --- */
+        #control-panels {
+            flex: 0 0 300px;
+        }
+
+        .control-panel {
+            display: none; /* HIDDEN */
+            background-color: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .control-panel.active {
+            display: block; /* SHOWN */
+        }
+
+        /* --- Standard Control Group Styling --- */
+        .control-group {
+            background-color: #f9f9f9;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .control-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="range"] { width: 100%; }
+        button {
+            background-color: #1e88e5;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 5px;
+        }
+        button:hover { background-color: #1565c0; }
+        button.active {
+            background-color: #764ba2;
+            box-shadow: 0 0 5px 2px rgba(118, 75, 162, 0.5);
+        }
+        pre {
+            background-color: #eee;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Courier New', Courier, monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        ul { font-size: 14px; margin-left: 20px; }
+        p { font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<h1>CS405 Project 1</h1>
+
+<div id="master-controls">
+    <button id="btn-show-a" class="active">Part A: Transformations</button>
+    <button id="btn-show-b">Part B: Camera (Fly)</button>
+    <button id="btn-show-c">Part C: Projections</button>
+    <button id="btn-show-d">Part D: Bézier Curves</button>
+    <button id="btn-show-e">Part E: Final Scene</button>
+</div>
+
+<div class="content-wrapper">
+
+    <canvas id="main-canvas" width="600" height="600" tabindex="0"></canvas>
+
+    <div id="control-panels">
+
+        <div id="controls-part-a" class="control-panel active">
+            <h2>Part A: Transformations</h2>
+            <div class="control-group">
+                <label>Translation</label>
+                X: <input type="range" id="a-translate-x" min="-1" max="1" step="0.01" value="0">
+                Y: <input type="range" id="a-translate-y" min="-1" max="1" step="0.01" value="0">
+                Z: <input type="range" id="a-translate-z" min="-1" max="1" step="0.01" value="0">
+            </div>
+            <div class="control-group">
+                <label>Rotation</label>
+                X: <input type="range" id="a-rotate-x" min="0" max="360" step="1" value="0">
+                Y: <input type="range" id="a-rotate-y" min="0" max="360" step="1" value="0">
+                Z: <input type="range" id="a-rotate-z" min="0" max="360" step="1" value="0">
+            </div>
+            <div class="control-group">
+                <label>Scaling</label>
+                X: <input type="range" id="a-scale-x" min="0.1" max="2" step="0.01" value="1">
+                Y: <input type="range" id="a-scale-y" min="0.1" max="2" step="0.01" value="1">
+                Z: <input type="range" id="a-scale-z" min="0.1" max="2" step="0.01" value="1">
+            </div>
+            <div class="control-group">
+                <label>Transform Order</label>
+                <button id="a-order-trs" class="active">Order: T * R * S</button>
+                <button id="a-order-rts">Order: R * T * S</button>
+            </div>
+            <div class="control-group">
+                <label>Reset</label>
+                <button id="a-reset-scene">Reset Transformations</button>
+            </div>
+            <div class="control-group">
+                <label>Calculated Model Matrix</label>
+                <pre id="matrix-display-a">Matrix will appear here...</pre>
+            </div>
+        </div>
+
+        <div id="controls-part-b" class="control-panel">
+            <h2>Part B: Camera (Fly)</h2>
+            <div class="control-group">
+                <label>Camera Controls</label>
+                <p><b>Click on the canvas to lock controls.</b></p>
+                <ul>
+                    <li><b>WASD:</b> Move Forward/Left/Back/Right</li>
+                    <li><b>Shift:</b> Move Down</li>
+                    <li><b>Mouse:</b> Look Around</li>
+                    <li><b>Escape:</b> Unlock mouse</li>
+                </ul>
+            </div>
+            <div class="control-group">
+                <label>Visualization</label>
+                <button id="b-toggle-frustum" style="background-color: #ff6f00;">Toggle Frustum (Off)</button>
+            </div>
+        </div>
+
+        <div id="controls-part-c" class="control-panel">
+            <h2>Part C: Projections</h2>
+            <div class="control-group">
+                <label>Camera Controls</label>
+                <p><b>WASD/Mouse controls are active.</b></p>
+            </div>
+            <div class="control-group">
+                <label>Projection Type</label>
+                <button id="c-toggle-projection">Current: Perspective</button>
+            </div>
+            <div class="control-group">
+                <label>View Mode</label>
+                <button id="c-view-camera" class="active">Camera View</button>
+                <button id="c-view-clip">Clip Space View</button>
+                <button id="c-view-screen">Screen Space View</button>
+            </div>
+            <div class="control-group" id="c-perspective-controls">
+                <label>Field of View (FOV)</label>
+                <input type="range" id="c-fov" min="15" max="120" step="1" value="45">
+                <label>Near Plane</label>
+                <input type="range" id="c-near" min="0.1" max="10" step="0.1" value="0.1">
+                <label>Far Plane</label>
+                <input type="range" id="c-far" min="10" max="200" step="1" value="100">
+            </div>
+        </div>
+
+        <div id="controls-part-d" class="control-panel">
+            <h2>Part D: Bézier Curves</h2>
+            <div class="control-group">
+                <label>Animation</label>
+                <button id="d-animate-curve">Stop Animation</button>
+            </div>
+            <div class="control-group">
+                <label>Parameter (t)</label>
+                <input type="range" id="d-bezier-t" min="0" max="2" step="0.01" value="0">
+            </div>
+        </div>
+
+        <div id="controls-part-e" class="control-panel">
+            <h2>Part E: Final Scene</h2>
+
+            <div class="control-group">
+                <label>Scene Controls</label>
+                <button id="e-toggle-projection">Projection: Persp</button>
+                <button id="e-toggle-animation">Stop Animation</button>
+                <button id="e-reset-scene">Reset Scene</button>
+            </div>
+
+            <div class="control-group">
+                <label>Camera Controls</label>
+                <p><b>WASD/Mouse controls are active.</b></p>
+            </div>
+
+            <hr>
+            <h3 style="text-align: center; margin-top: 10px;">Animated Cube Controls</h3>
+
+            <div class="control-group">
+                <label>Translation</label>
+                X: <input type="range" id="e-translate-x" min="-1" max="1" step="0.01" value="0">
+                Y: <input type="range" id="e-translate-y" min="-1" max="1" step="0.01" value="0">
+                Z: <input type="range" id="e-translate-z" min="-1" max="1" step="0.01" value="0">
+            </div>
+            <div class="control-group">
+                <label>Rotation</label>
+                X: <input type="range" id="e-rotate-x" min="0" max="360" step="1" value="0">
+                Y: <input type="range" id="e-rotate-y" min="0" max="360" step="1" value="0">
+                Z: <input type="range" id="e-rotate-z" min="0" max="360" step="1" value="0">
+            </div>
+            <div class="control-group">
+                <label>Scaling</label>
+                X: <input type="range" id="e-scale-x" min="0.1" max="2" step="0.01" value="1">
+                Y: <input type="range" id="e-scale-y" min="0.1" max="2" step="0.01" value="1">
+                Z: <input type="range" id="e-scale-z" min="0.1" max="2" step="0.01" value="1">
+            </div>
+            <div class="control-group">
+                <label>Transform Order</label>
+                <button id="e-order-trs" class="active">Order: T * R * S</button>
+                <button id="e-order-rts">Order: R * T * S</button>
+            </div>
+
+            <div class="control-group">
+                <label>Animated Cube's Final Model Matrix</label>
+                <pre id="matrix-display-e">Matrix will appear here...</pre>
+            </div>
+        </div>
+
+    </div> </div> <script src="main.js" type="module"></script>
+
+</body>
+</html>
